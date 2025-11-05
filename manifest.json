@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "OneDrive Bulk Downloader",
+  "version": "1.0.0",
+  "description": "一括でOneDrive/SharePointから複数ファイルを個別にダウンロード",
+  "permissions": [
+    "downloads",
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://*.sharepoint.com/*",
+    "https://*.onedrive.live.com/*",
+    "https://onedrive.live.com/*",
+    "https://*.office.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.sharepoint.com/*",
+        "https://*.onedrive.live.com/*",
+        "https://onedrive.live.com/*",
+        "https://*.office.com/*"
+      ],
+      "js": ["content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
