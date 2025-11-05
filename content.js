@@ -14,10 +14,13 @@ class OneDriveBulkDownloader {
 
   // ダウンロードボタンをUIに追加
   injectDownloadButton() {
+    console.log('[DEBUG] Injecting download button...');
+
     // 既にボタンが存在する場合は削除
     const existingButton = document.getElementById('bulk-download-btn');
     if (existingButton) {
       existingButton.remove();
+      console.log('[DEBUG] Removed existing button');
     }
 
     // ダウンロードボタンを作成
@@ -39,9 +42,11 @@ class OneDriveBulkDownloader {
     // ボタンを配置（SharePoint/OneDriveのツールバーに追加を試みる）
     const toolbar = this.findToolbar();
     if (toolbar) {
+      console.log('[DEBUG] Toolbar found, appending button to toolbar');
       toolbar.appendChild(button);
     } else {
       // ツールバーが見つからない場合は画面右下に固定表示
+      console.log('[DEBUG] Toolbar not found, placing button at bottom-right');
       button.style.position = 'fixed';
       button.style.bottom = '20px';
       button.style.right = '20px';
@@ -50,6 +55,7 @@ class OneDriveBulkDownloader {
     }
 
     this.downloadButton = button;
+    console.log('[DEBUG] Button injected:', button);
   }
 
   // ツールバーを見つける
@@ -95,8 +101,11 @@ class OneDriveBulkDownloader {
   updateSelectedFiles() {
     const files = this.getSelectedFiles();
 
+    console.log('[DEBUG] Found', files.length, 'selected files');
+
     if (files.length > 0 && files.length !== this.selectedFiles.length) {
       this.selectedFiles = files;
+      console.log('[DEBUG] Showing download button for', files.length, 'files');
       if (this.downloadButton) {
         this.downloadButton.style.display = 'flex';
         const countSpan = this.downloadButton.querySelector('.count');
@@ -110,6 +119,7 @@ class OneDriveBulkDownloader {
         }
       }
     } else if (files.length === 0 && this.selectedFiles.length > 0) {
+      console.log('[DEBUG] Hiding download button (no files selected)');
       this.selectedFiles = [];
       if (this.downloadButton) {
         this.downloadButton.style.display = 'none';
@@ -130,18 +140,23 @@ class OneDriveBulkDownloader {
       '[class*="selected"][data-automationid*="DetailsRow"]'
     );
 
-    selectedItems.forEach(item => {
+    console.log('[DEBUG] getSelectedFiles: found', selectedItems.length, 'selected items');
+
+    selectedItems.forEach((item, index) => {
       try {
         // ファイル名を取得
         let fileName = this.getFileName(item);
+        console.log(`[DEBUG] Item ${index}: fileName="${fileName}"`);
 
         // フォルダは除外
         if (this.isFolder(item)) {
+          console.log(`[DEBUG] Item ${index}: Skipping (folder)`);
           return;
         }
 
         // ダウンロードリンクを取得
         let downloadUrl = this.getDownloadUrl(item);
+        console.log(`[DEBUG] Item ${index}: downloadUrl="${downloadUrl}"`);
 
         if (fileName && downloadUrl) {
           files.push({
@@ -149,12 +164,16 @@ class OneDriveBulkDownloader {
             url: downloadUrl,
             element: item
           });
+          console.log(`[DEBUG] Item ${index}: Added to download list`);
+        } else {
+          console.log(`[DEBUG] Item ${index}: Skipped (missing fileName or downloadUrl)`);
         }
       } catch (error) {
-        console.error('Error processing selected item:', error);
+        console.error(`[DEBUG] Error processing item ${index}:`, error);
       }
     });
 
+    console.log('[DEBUG] getSelectedFiles: returning', files.length, 'files');
     return files;
   }
 
@@ -172,20 +191,26 @@ class OneDriveBulkDownloader {
     for (const selector of nameSelectors) {
       const nameElement = element.querySelector(selector);
       if (nameElement) {
-        return nameElement.textContent.trim() || nameElement.getAttribute('aria-label');
+        const name = nameElement.textContent.trim() || nameElement.getAttribute('aria-label');
+        console.log(`[DEBUG] getFileName: Found via "${selector}": "${name}"`);
+        return name;
       }
     }
 
     // aria-labelから取得を試みる
     const ariaLabel = element.getAttribute('aria-label');
     if (ariaLabel) {
+      console.log(`[DEBUG] getFileName: Trying aria-label: "${ariaLabel}"`);
       // "ファイル名.txt, Modified..." のようなフォーマットから抽出
       const match = ariaLabel.match(/^([^,]+)/);
       if (match) {
-        return match[1].trim();
+        const name = match[1].trim();
+        console.log(`[DEBUG] getFileName: Extracted from aria-label: "${name}"`);
+        return name;
       }
     }
 
+    console.log('[DEBUG] getFileName: Could not find file name');
     return null;
   }
 
